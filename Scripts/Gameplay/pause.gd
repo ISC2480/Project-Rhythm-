@@ -10,7 +10,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pause")
 
-func _process(delta):
+func _process(_delta):
 	if Input.is_action_just_pressed("pause"):
 		pausemenu()
 
@@ -51,6 +51,6 @@ func pausemenu():
 	else:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		self.show()
-		animation_player.play("open")
+		animation_player.play("PauseAnimation")
 		get_tree().paused=true
 	paused=!paused

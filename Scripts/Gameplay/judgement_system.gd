@@ -27,9 +27,7 @@ func calculate_signed_time_difference(note_time: float, input_time: float) -> fl
 	return (input_time - note_time - offset) * 1000.0 
 
 
-func calculate_note_judgement(note_time: float, input_time: float) -> Judgement:
-	# converting judgement_offset from milliseconds to seconds
-	var offset = Settings.judgement_offset / 1000.0      
+func calculate_note_judgement(note_time: float, input_time: float) -> Judgement:   
 	# signed_time_difference is for showJudgementFeedback
 	var signed_time_difference = calculate_signed_time_difference(note_time, input_time)
 	var time_difference = abs(signed_time_difference)
