@@ -11,6 +11,8 @@ extends Node3D
 
 # Reference to our HUD scene.
 @onready var hud = $HUD
+# Reference to the music player for song synchronization.
+@onready var music_player: AudioStreamPlayer = $debugMusicPlayer
 
 var song_time: float = 0.0
 
@@ -22,25 +24,35 @@ var song_time: float = 0.0
 func _ready() -> void:
 	input_handler.lane_pressed.connect(_on_lane_pressed)
 	input_handler.lane_released.connect(_on_lane_released)
-	input_handler.bar_pressed.connect(_on_bar_pressed) # Space judges bar notes.
+	input_handler.bar_pressed.connect(_on_bar_pressed)
 	note_manager.note_missed.connect(_on_note_missed)
 
+	# DEBUG START: Test ArrowVortex chart importing.
+	var imported_chart = ChartImporter.import_chart("res://Songs/test_chart.sm")
+
+	if imported_chart != null:
+		note_manager.load_chart(imported_chart)
+	# DEBUG END
 
 # =========================
 # GAMEPLAY TIMING
 # =========================
 
-func _process(delta: float) -> void:
-	song_time += delta
+func _process(_delta: float) -> void:
+	# Synchronize gameplay with music and compensate for audio latency.
+	song_time = (
+		music_player.get_playback_position()
+		+ AudioServer.get_time_since_last_mix()
+		- AudioServer.get_output_latency()
+	)
 
 	# TEMPORARY: Generate endless test notes.
-	# Comment out this line when testing is finished.
+	# Comment out the next line when testing is finished.
 	note_manager.generate_endless_test_notes(song_time)
 
 	# Spawn, move, and judge notes normally.
 	note_manager.update_notes(song_time)
 	
-	note_manager.update_holds(song_time)
 # =========================
 # PLAYER INPUT AND JUDGMENT
 # =========================

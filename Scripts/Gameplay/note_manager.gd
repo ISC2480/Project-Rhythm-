@@ -227,10 +227,12 @@ func find_closest_note(lane: int, song_time: float) -> Note:
 	var max_window = JudgementSystem.GOOD_WINDOW / 1000.0
 
 	for note in active_notes:
-# Both bar types must be hit with Space.
+		# Both bar types must be hit with Space.
 		if note.judged or note.note_type in [
-			NoteData.NoteType.BAR] or note.lane != lane:
-				continue
+			NoteData.NoteType.BAR,
+			NoteData.NoteType.BAR_TWO
+		] or note.lane != lane:
+			continue
 
 		var expected_time = note.hit_time + offset
 		var difference = abs(song_time - expected_time)
