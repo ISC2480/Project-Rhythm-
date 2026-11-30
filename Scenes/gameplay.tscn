@@ -20,12 +20,20 @@ background_energy_multiplier = 0.93
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 reflected_light_source = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 1.1
+glow_bloom = 0.05
+glow_hdr_threshold = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_yxi61"]
 size = Vector3(0.03, 0.001, 15.883041)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lemc"]
-albedo_color = Color(0, 0.039215688, 1, 1)
+albedo_color = Color(0.13333334, 0.827451, 0.93333334, 1)
+emission_enabled = true
+emission = Color(0.13333334, 0.827451, 0.93333334, 1)
+emission_energy_multiplier = 2.0
 
 [sub_resource type="GDScript" id="GDScript_hpwev"]
 script/source = "extends Label
