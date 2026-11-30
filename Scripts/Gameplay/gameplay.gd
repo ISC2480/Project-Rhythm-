@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	# DEBUG START: Test ArrowVortex chart importing.
 	var imported_chart = ChartImporter.import_chart(
-		"res://Songs/songCharts/say_good_night.sm"
+		"res://Songs/songCharts/la_brise_d'ete_MEDIUM.sm"
 	)
 
 	if imported_chart != null:

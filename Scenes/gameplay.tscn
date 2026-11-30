@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://c8b26j22x7gva" path="res://Scripts/Gameplay/note_manager.gd" id="5_r8bcl"]
 [ext_resource type="Resource" uid="uid://bmcjle2y8lm0r" path="res://Resources/test_chart.tres" id="6_rlidi"]
 [ext_resource type="Script" uid="uid://yfakqijuca3h" path="res://Scripts/Gameplay/input_handler.gd" id="9_puebw"]
-[ext_resource type="AudioStream" uid="uid://2m8o4t5ktoa5" path="res://Songs/mp3 files/say_good_night.mp3" id="12_rg35f"]
+[ext_resource type="AudioStream" uid="uid://brr70jmlsdghe" path="res://Songs/mp3 files/BOSSA LOUNGE 「LA BRISE DETE」.ogg" id="12_rg35f"]
 
 [sub_resource type="Environment" id="Environment_x5sen"]
 background_mode = 1

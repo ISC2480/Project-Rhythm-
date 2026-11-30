@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://brr70jmlsdghe"
+path="res://.godot/imported/BOSSA LOUNGE 「LA BRISE DETE」.ogg-e1ee1bb61cb76cade83c4ac55abdfc8a.oggvorbisstr"
+
+[deps]
+
+source_file="res://Songs/mp3 files/BOSSA LOUNGE 「LA BRISE DETE」.ogg"
+dest_files=["res://.godot/imported/BOSSA LOUNGE 「LA BRISE DETE」.ogg-e1ee1bb61cb76cade83c4ac55abdfc8a.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
