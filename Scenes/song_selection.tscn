@@ -90,13 +90,13 @@ text = "LA BRISE D'ÉTÉ"
 
 [node name="Song3" type="Label" parent="SongList" unique_id=89427277]
 layout_mode = 0
-offset_left = 800.0
-offset_top = 500.0
-offset_right = 1130.0
-offset_bottom = 595.0
+offset_left = 751.0
+offset_top = 519.0
+offset_right = 1234.0
+offset_bottom = 614.0
 theme_override_fonts/font = ExtResource("2_0b3ay")
-theme_override_font_sizes/font_size = 75
-text = "SONG 3"
+theme_override_font_sizes/font_size = 45
+text = "Pleasant Memory"
 
 [node name="Song4" type="Label" parent="SongList" unique_id=523369714]
 layout_mode = 0

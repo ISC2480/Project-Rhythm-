@@ -55,19 +55,17 @@ var songs: Array[Dictionary] = [
 	# SONG 3 - PLACEHOLDER
 	# =========================
 
-	{
-		"title": "Song 3",
-		"artist": "Unknown",
-		"bpm": 0.0,
-
-		"audio_path": "",
-
-		"charts": {
-			"Easy": "",
-			"Medium": "",
-			"Hard": ""
-		}
+{
+	"title": "Pleasant Memory",
+	"artist": "ConcernedApe",
+	"bpm": 99.0,
+	"audio_path": "res://Songs/mp3 files/pleasant_memory.mp3",
+	"charts": {
+		"Easy": "",
+		"Medium": "",
+		"Hard": "res://Songs/songCharts/pleasant_memory_hard.sm"
 	}
+}
 ]
 
 
