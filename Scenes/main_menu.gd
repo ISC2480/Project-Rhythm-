@@ -16,7 +16,10 @@ func _on_songselect_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scenes/settings.tscn")
+	var settings = preload("res://Scenes/settings.tscn").instantiate()
+	settings.previous_menu = self
+	get_tree().root.add_child(settings)
+	hide()
 
 
 func _on_quit_pressed() -> void:

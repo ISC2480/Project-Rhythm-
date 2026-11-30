@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://bmcjle2y8lm0r" path="res://Resources/test_chart.tres" id="6_rlidi"]
 [ext_resource type="Script" uid="uid://yfakqijuca3h" path="res://Scripts/Gameplay/input_handler.gd" id="9_puebw"]
 [ext_resource type="AudioStream" uid="uid://2m8o4t5ktoa5" path="res://Songs/mp3 files/say_good_night.mp3" id="12_rg35f"]
+[ext_resource type="PackedScene" uid="uid://cfpxurueqnim5" path="res://Scenes/game_over.tscn" id="13_jb71e"]
 
 [sub_resource type="Environment" id="Environment_x5sen"]
 background_mode = 1
@@ -84,6 +85,9 @@ script = ExtResource("1_urrcd")
 [node name="Pause" parent="." unique_id=284933839 instance=ExtResource("2_5h7oy")]
 
 [node name="HUD" parent="." unique_id=124541658 instance=ExtResource("3_ltefv")]
+
+[node name="GameOver" parent="HUD" unique_id=1735999562 node_paths=PackedStringArray("hud") instance=ExtResource("13_jb71e")]
+hud = NodePath("..")
 
 [node name="NoteManager" type="Node3D" parent="." unique_id=983155301]
 script = ExtResource("5_r8bcl")
