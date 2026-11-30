@@ -70,23 +70,23 @@ expand_mode = 1
 
 [node name="Song1" type="Label" parent="SongList" unique_id=1210851691]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 100.0
-offset_right = 159.0
-offset_bottom = 123.0
+offset_left = 46.0
+offset_top = 113.0
+offset_right = 467.0
+offset_bottom = 177.0
 theme_override_fonts/font = ExtResource("2_0b3ay")
-theme_override_font_sizes/font_size = 75
-text = "SONG 1"
+theme_override_font_sizes/font_size = 50
+text = "Say Good Night"
 
 [node name="Song2" type="Label" parent="SongList" unique_id=2119503209]
 layout_mode = 0
-offset_left = 450.0
-offset_top = 300.0
-offset_right = 509.0
-offset_bottom = 323.0
+offset_left = 398.0
+offset_top = 311.0
+offset_right = 847.0
+offset_bottom = 375.0
 theme_override_fonts/font = ExtResource("2_0b3ay")
-theme_override_font_sizes/font_size = 75
-text = "SONG 2"
+theme_override_font_sizes/font_size = 50
+text = "LA BRISE D'ÉTÉ"
 
 [node name="Song3" type="Label" parent="SongList" unique_id=89427277]
 layout_mode = 0
@@ -100,10 +100,10 @@ text = "SONG 3"
 
 [node name="Song4" type="Label" parent="SongList" unique_id=523369714]
 layout_mode = 0
-offset_left = 1150.0
-offset_top = 700.0
-offset_right = 1209.0
-offset_bottom = 723.0
+offset_left = 1206.0
+offset_top = 698.0
+offset_right = 1419.0
+offset_bottom = 793.0
 theme_override_fonts/font = ExtResource("2_0b3ay")
 theme_override_font_sizes/font_size = 75
-text = "SONG 4"
+text = "Back"

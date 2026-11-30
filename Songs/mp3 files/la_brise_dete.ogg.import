@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://v7up8oi546hv"
+path="res://.godot/imported/la_brise_dete.ogg-1baa1c343afc78355fc79b1b5115f4ec.oggvorbisstr"
+
+[deps]
+
+source_file="res://Songs/mp3 files/la_brise_dete.ogg"
+dest_files=["res://.godot/imported/la_brise_dete.ogg-1baa1c343afc78355fc79b1b5115f4ec.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

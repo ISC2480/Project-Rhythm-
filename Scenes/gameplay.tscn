@@ -177,8 +177,7 @@ offset_bottom = 83.0
 scale = Vector2(3, 3)
 script = SubResource("GDScript_hpwev")
 
-[node name="debugMusicPlayer" type="AudioStreamPlayer" parent="." unique_id=888502434]
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=888502434]
 stream = ExtResource("12_rg35f")
-autoplay = true
 
 [connection signal="timeout" from="Timer" to="NoteSpawner" method="_on_spawn_timer_timeout"]

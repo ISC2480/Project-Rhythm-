@@ -7,14 +7,13 @@ extends Node3D
 @onready var note_manager: NoteManager = $NoteManager
 @onready var input_handler: InputHandler = $InputHandler
 @onready var judgement_system: JudgementSystem = $JudgementSystem
-
-# Reference to our HUD scene.
 @onready var hud = $HUD
-
-# Reference to the music player for song synchronization.
-@onready var music_player: AudioStreamPlayer = $debugMusicPlayer
+@onready var music_player: AudioStreamPlayer = $MusicPlayer
 
 var song_time: float = 0.0
+
+# Prevent gameplay from running until loading is complete.
+var song_loaded: bool = false
 
 
 # =========================
@@ -28,13 +27,82 @@ func _ready() -> void:
 	input_handler.bar_pressed.connect(_on_bar_pressed)
 	note_manager.note_missed.connect(_on_note_missed)
 
-	# DEBUG START: Test ArrowVortex chart importing.
-	var imported_chart = ChartImporter.import_chart(
-		"res://Songs/songCharts/say_good_night.sm"
-	)
+	# Load the selected song and difficulty.
+	load_selected_song()
 
-	if imported_chart != null:
-		note_manager.load_chart(imported_chart)
+
+# ==================================================
+# DYNAMIC SONG AND CHART LOADING
+# ==================================================
+
+func load_selected_song() -> void:
+
+	song_loaded = false
+
+	# Stop any previously assigned music.
+	music_player.stop()
+
+	# Retrieve file paths from the global song database.
+	var audio_path: String = SongDatabase.get_audio_path()
+	var chart_path: String = SongDatabase.get_chart_path()
+
+	# Check whether the selected difficulty is available.
+	if not SongDatabase.is_difficulty_available(
+		SongDatabase.selected_difficulty
+	):
+		push_error("Selected song or difficulty is unavailable.")
+		return
+
+	# Load the selected audio file.
+	# Supports both MP3 and OGG audio.
+	var audio_stream: AudioStream = load(audio_path) as AudioStream
+
+	if audio_stream == null:
+		push_error("Unable to load audio: " + audio_path)
+		return
+
+	# Import the selected difficulty chart.
+	var imported_chart = ChartImporter.import_chart(chart_path)
+
+	if imported_chart == null:
+		push_error("Unable to load chart: " + chart_path)
+		return
+
+	# Assign song information from the database.
+	imported_chart.chart_name = SongDatabase.get_song_title()
+	imported_chart.difficulty = SongDatabase.selected_difficulty
+
+	# Load the selected chart into NoteManager.
+	note_manager.load_chart(imported_chart)
+
+	# Assign the selected audio to MusicPlayer.
+	music_player.stream = audio_stream
+
+	# Reset gameplay timing.
+	song_time = 0.0
+
+	# Allow gameplay to begin.
+	song_loaded = true
+
+	# Start music after everything has loaded.
+	music_player.play()
+
+
+	# =========================
+	# DEBUGGING OUTPUT
+	# =========================
+	# DEBUG START
+
+	print("================================")
+	print("SONG LOADED SUCCESSFULLY")
+	print("Song: ", SongDatabase.get_song_title())
+	print("Artist: ", SongDatabase.get_song_artist())
+	print("Difficulty: ", SongDatabase.selected_difficulty)
+	print("BPM: ", imported_chart.bpm)
+	print("Audio: ", audio_path)
+	print("Chart: ", chart_path)
+	print("Total Notes: ", imported_chart.notes.size())
+	print("================================")
 
 	# DEBUG END
 
@@ -45,17 +113,24 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 
+	# Do not run gameplay if loading failed.
+	if not song_loaded:
+		return
+
 	# Synchronize gameplay with music and compensate
 	# for audio latency.
-	song_time = (
-		music_player.get_playback_position()
-		+ AudioServer.get_time_since_last_mix()
-		- AudioServer.get_output_latency()
-	)
+	if music_player.playing:
 
-	# TEMPORARY: Generate endless test notes.
-	# Comment out the next line when testing is finished.
-	note_manager.generate_endless_test_notes(song_time)
+		song_time = maxf(
+			song_time,
+			music_player.get_playback_position()
+			+ AudioServer.get_time_since_last_mix()
+			- AudioServer.get_output_latency()
+		)
+
+	# TEMPORARY DEBUG FUNCTION:
+	# Disabled for manually charted songs.
+	# note_manager.generate_endless_test_notes(song_time)
 
 	# Spawn, move, and judge notes normally.
 	note_manager.update_notes(song_time)
@@ -66,6 +141,9 @@ func _process(_delta: float) -> void:
 # =========================
 
 func _on_lane_pressed(lane: int) -> void:
+
+	if not song_loaded:
+		return
 
 	# Find the closest available note in the pressed lane.
 	var note = note_manager.find_closest_note(lane, song_time)
@@ -91,14 +169,12 @@ func _on_lane_pressed(lane: int) -> void:
 	# Get the player's currently selected color.
 	var active_color: int = input_handler.get_selected_color()
 
-	# Check whether the player's color matches the note.
 	# Neutral notes require no color shift.
 	# Red notes require S.
 	# Blue notes require L.
 
 	if active_color != note.note_color:
 
-		# Print additional information for debugging.
 		print(
 			"COLOR MISMATCH",
 			" | Required: ",
@@ -110,8 +186,7 @@ func _on_lane_pressed(lane: int) -> void:
 		# Register a MISS using the existing miss system.
 		_on_note_missed(note)
 
-		# Remove the note to prevent a second MISS
-		# or duplicate health deduction.
+		# Remove the note to prevent duplicate MISS penalties.
 		note_manager.remove_note(note)
 
 		return
@@ -151,8 +226,11 @@ func _on_lane_pressed(lane: int) -> void:
 	# Hold notes stay alive after their initial
 	# successful press.
 	if note is HoldNote:
+
 		note_manager.start_hold(note as HoldNote)
+
 	else:
+
 		note_manager.remove_note(note)
 
 
@@ -160,8 +238,10 @@ func _on_lane_pressed(lane: int) -> void:
 # HOLD NOTE RELEASE
 # =========================
 
-# Release an active hold when its lane key is released.
 func _on_lane_released(lane: int) -> void:
+
+	if not song_loaded:
+		return
 
 	note_manager.release_hold(lane, song_time)
 
@@ -174,6 +254,9 @@ func _on_lane_released(lane: int) -> void:
 # They are independent of the player's selected color.
 
 func _on_bar_pressed() -> void:
+
+	if not song_loaded:
+		return
 
 	var note: Note = note_manager.find_closest_bar_note(song_time)
 
@@ -211,5 +294,5 @@ func _on_note_missed(note: Note) -> void:
 	# Display MISS on the HUD.
 	hud.show_judgment("MISS")
 
-	# Deduct 10 health when a note is missed.
+	# Deduct health when a note is missed.
 	hud.apply_judgment_health("MISS")

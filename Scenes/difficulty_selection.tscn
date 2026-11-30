@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dcxc0l2nrroq8"]
 
+[ext_resource type="Script" uid="uid://cqj4h82i4hlp3" path="res://Scenes/difficulty_selection.gd" id="1_4s13j"]
 [ext_resource type="Texture2D" uid="uid://cwtqy76ead6xa" path="res://UI/Song_select_box.png" id="2_v1aw8"]
 [ext_resource type="FontFile" uid="uid://dnx8vokiafew1" path="res://Fonts/Orbitron-VariableFont_wght.ttf" id="3_4fm3b"]
 
@@ -11,14 +12,17 @@ anchor_bottom = 1.0
 offset_bottom = 2.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_4s13j")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1087867531]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -77.0
-offset_bottom = 2.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = 83.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.13333334, 0, 0.35686275, 1)
@@ -66,12 +70,36 @@ offset_bottom = 820.0
 texture = ExtResource("2_v1aw8")
 expand_mode = 1
 
+[node name="SongTitle" type="Label" parent="DifficultyList" unique_id=1513293335]
+layout_mode = 0
+offset_left = 1259.0
+offset_top = 98.0
+offset_right = 1773.0
+offset_bottom = 193.0
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("3_4fm3b")
+theme_override_font_sizes/font_size = 75
+text = "SONG TITLE"
+
+[node name="DifficultyHeading" type="Label" parent="DifficultyList" unique_id=1371827039]
+layout_mode = 0
+offset_left = 914.0
+offset_top = 5.0
+offset_right = 1791.0
+offset_bottom = 100.0
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("3_4fm3b")
+theme_override_font_sizes/font_size = 75
+text = "SELECT DIFFICULTY"
+
 [node name="EasyLabel" type="Label" parent="DifficultyList" unique_id=1210851691]
 layout_mode = 0
 offset_left = 141.0
 offset_top = 100.0
 offset_right = 383.0
 offset_bottom = 195.0
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("3_4fm3b")
 theme_override_font_sizes/font_size = 75
 text = "EASY"

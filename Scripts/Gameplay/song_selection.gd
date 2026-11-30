@@ -4,7 +4,7 @@ extends Control
 # SONG SELECTION
 # =========================
 
-# References to the four existing song boxes.
+# References to the three song boxes and Back box.
 @onready var song_boxes = [
 	$SongList/SongBox,
 	$SongList/SongBox2,
@@ -12,7 +12,7 @@ extends Control
 	$SongList/SongBox4
 ]
 
-# References to the song labels.
+# References to the menu labels.
 @onready var song_labels = [
 	$SongList/Song1,
 	$SongList/Song2,
@@ -20,10 +20,9 @@ extends Control
 	$SongList/Song4
 ]
 
-# The first song is selected when the menu opens.
 var selected_song: int = 0
 
-# Colors for selected and unselected songs.
+# Selection colors.
 var normal_color: Color = Color("#FFFFFF")
 var selected_color: Color = Color("#FFFF00")
 
@@ -34,27 +33,33 @@ var selected_color: Color = Color("#FFFF00")
 
 func _ready() -> void:
 
-	# Connect mouse interaction for each song box.
+	# Restore the previously selected song.
+	selected_song = SongDatabase.selected_song
+
+	# Automatically display song names from the database.
+	for i in range(SongDatabase.songs.size()):
+		song_labels[i].text = SongDatabase.songs[i]["title"]
+
+	song_labels[3].text = "Back"
+
+	# Connect mouse interaction for all menu boxes.
 	for i in range(song_boxes.size()):
 
 		song_boxes[i].mouse_filter = Control.MOUSE_FILTER_STOP
 		song_boxes[i].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-		# Highlight the song when hovering over it.
 		song_boxes[i].mouse_entered.connect(
 			_on_song_hovered.bind(i)
 		)
 
-		# Detect mouse clicks on the song box.
 		song_boxes[i].gui_input.connect(
 			_on_song_clicked.bind(i)
 		)
 
-	# Prevent song labels from blocking mouse input.
+	# Prevent labels from blocking mouse interaction.
 	for label in song_labels:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Highlight the first song.
 	update_selection()
 
 
@@ -64,7 +69,6 @@ func _ready() -> void:
 
 func _on_song_hovered(song_index: int) -> void:
 
-	# Select the song currently underneath the mouse.
 	selected_song = song_index
 
 	update_selection()
@@ -72,17 +76,15 @@ func _on_song_hovered(song_index: int) -> void:
 
 func _on_song_clicked(event: InputEvent, song_index: int) -> void:
 
-	# Only respond to mouse button events.
 	if event is InputEventMouseButton:
 
-		# Only respond to a left mouse click.
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 
 			selected_song = song_index
 
 			update_selection()
 
-			start_song()
+			confirm_selection()
 
 
 # =========================
@@ -91,22 +93,22 @@ func _on_song_clicked(event: InputEvent, song_index: int) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 
-	# Only respond to keyboard events.
 	if not event is InputEventKey:
 		return
 
-	# Ignore key releases and repeated signals.
 	if not event.pressed or event.echo:
 		return
 
-	# Move down to the next song.
+	# Move down.
 	if event.keycode == KEY_DOWN:
 
-		selected_song = (selected_song + 1) % song_boxes.size()
+		selected_song = (
+			selected_song + 1
+		) % song_boxes.size()
 
 		update_selection()
 
-	# Move up to the previous song.
+	# Move up.
 	elif event.keycode == KEY_UP:
 
 		selected_song = (
@@ -115,10 +117,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 		update_selection()
 
-	# Enter starts the selected song.
+	# Confirm selection.
 	elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 
-		start_song()
+		confirm_selection()
+
+	# Escape returns to the main menu.
+	elif event.keycode == KEY_ESCAPE:
+
+		go_back()
 
 
 # =========================
@@ -127,26 +134,50 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func update_selection() -> void:
 
-	# Go through all four song boxes.
 	for i in range(song_boxes.size()):
 
-		# Highlight the selected box.
 		if i == selected_song:
 			song_boxes[i].modulate = selected_color
-
-		# Restore the other boxes.
 		else:
 			song_boxes[i].modulate = normal_color
 
 
 # =========================
-# START GAMEPLAY
+# CONFIRM SONG SELECTION
 # =========================
 
-func start_song() -> void:
+func confirm_selection() -> void:
 
-	# Print which song was selected for testing.
-	print("Starting Song ", selected_song + 1)
+	# The fourth box is the Back option.
+	if selected_song == 3:
+		go_back()
+		return
 
-	# Load the existing gameplay scene.
-	get_tree().change_scene_to_file("res://Scenes/gameplay.tscn")
+	# Save the selected song globally.
+	SongDatabase.selected_song = selected_song
+
+	# Reset difficulty selection.
+	SongDatabase.selected_difficulty = "Easy"
+
+	# Print the selected song for debugging.
+	print("Selected Song: ", SongDatabase.get_song_title())
+
+	# Open the difficulty selection submenu.
+	get_tree().change_scene_to_file(
+		"res://Scenes/difficulty_selection.tscn"
+	)
+
+
+# =========================
+# RETURN TO MAIN MENU
+# =========================
+
+func go_back() -> void:
+
+	# TEMPORARY PLACEHOLDER:
+	# Connect Angel's main menu scene here once available.
+
+	print("Returning to Main Menu - Pending Integration")
+
+	# Uncomment and update this path when the main menu is ready.
+	# get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
