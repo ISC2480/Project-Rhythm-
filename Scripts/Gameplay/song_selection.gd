@@ -174,8 +174,11 @@ func confirm_selection() -> void:
 
 func go_back() -> void:
 
-	# TEMPORARY PLACEHOLDER:
-	# Connect Angel's main menu scene here once available.
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	get_tree().change_scene_to_file(
+		"res://Scenes/main_menu.tscn"
+	)
 
 	print("Returning to Main Menu - Pending Integration")
 

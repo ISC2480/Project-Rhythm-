@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://dilxbipdyvyy1"]
+
+[ext_resource type="Script" uid="uid://nvwd5w2ptd6m" path="res://Scripts/Gameplay/results.gd" id="1_3cjc3"]
+[ext_resource type="FontFile" uid="uid://dnx8vokiafew1" path="res://Fonts/Orbitron-VariableFont_wght.ttf" id="1_r1how"]
+
+[node name="Results" type="Control" unique_id=1735999562]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3cjc3")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1478556479]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17821202, 0.17821205, 0.17821205, 1)
+
+[node name="FinalScoreTitle" type="Label" parent="ColorRect" unique_id=1236180447]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 620.0
+offset_right = 451.0
+offset_bottom = 661.0
+theme_override_colors/font_color = Color(0.13333334, 0.827451, 0.93333334, 1)
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 32
+text = "FINAL SCORE"
+
+[node name="FinalScoreValue" type="Label" parent="ColorRect" unique_id=1897941786]
+layout_mode = 0
+offset_left = 145.0
+offset_top = 664.0
+offset_right = 519.0
+offset_bottom = 745.0
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 64
+text = "0000000"
+
+[node name="ResultsHeading" type="Label" parent="ColorRect" unique_id=365339411]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.162
+offset_left = 11.0
+offset_top = 140.0
+offset_right = 11.0
+offset_bottom = 140.04
+grow_horizontal = 2
+theme_override_colors/font_color = Color(2.4546682e-06, 0.6398029, 0.45979792, 1)
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 68
+text = "Song Complete"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AccuracyLabel" type="Label" parent="ColorRect" unique_id=437153501]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 755.0
+offset_right = 471.0
+offset_bottom = 796.0
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 32
+text = "Accuracy: 100%"
+
+[node name="PerformanceLabel" type="Label" parent="ColorRect" unique_id=1493614548]
+layout_mode = 0
+offset_left = 1009.0
+offset_top = 756.0
+offset_right = 1709.0
+offset_bottom = 807.0
+theme_override_colors/font_color = Color(0, 0.72156864, 0.5647059, 1)
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 40
+text = "Excellent Performance!"
+horizontal_alignment = 1
+
+[node name="GradeLabel" type="Label" parent="ColorRect" unique_id=566173825]
+layout_mode = 0
+offset_left = 1307.0
+offset_top = 597.0
+offset_right = 1406.0
+offset_bottom = 749.0
+theme_override_colors/font_color = Color(1, 0.83137256, 0.2784314, 1)
+theme_override_fonts/font = ExtResource("1_r1how")
+theme_override_font_sizes/font_size = 120
+text = "S"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ColorRect" unique_id=2048902309]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.098000005
+anchor_top = 0.26500002
+anchor_right = 0.99700004
+anchor_bottom = 0.5
+offset_left = 208.84
+offset_top = -0.2000122
+offset_right = -385.2401
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Retry" type="Button" parent="ColorRect/VBoxContainer" unique_id=218832218]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "RETRY"
+
+[node name="SongSelect" type="Button" parent="ColorRect/VBoxContainer" unique_id=1042169436]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "SONG SELECT"
+
+[node name="MainMenu" type="Button" parent="ColorRect/VBoxContainer" unique_id=1319279944]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Main Menu
+
+"

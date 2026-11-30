@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://4a2mv5ixk1sc"]
 
-[ext_resource type="Script" uid="uid://iwticgl1us86" path="res://Scenes/main_menu.gd" id="1_28flt"]
+[ext_resource type="Script" uid="uid://iwticgl1us86" path="res://Scripts/Gameplay/main_menu.gd" id="1_28flt"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_rwkh1"]
 font_size = 38

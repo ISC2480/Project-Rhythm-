@@ -58,3 +58,41 @@ theme_override_font_sizes/font_size = 125
 text = "PERFECT"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="." unique_id=621749708]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -49.5
+offset_top = -76.0
+offset_right = 49.5
+offset_bottom = 76.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.13333334, 0.827451, 0.93333334, 1)
+theme_override_fonts/font = ExtResource("5_36asn")
+theme_override_font_sizes/font_size = 120
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScoreTitle" type="Label" parent="." unique_id=897961646]
+offset_left = 1614.0
+offset_top = 124.0
+offset_right = 1665.0
+offset_bottom = 147.0
+theme_override_fonts/font = ExtResource("5_36asn")
+theme_override_font_sizes/font_size = 32
+text = "SCORE"
+horizontal_alignment = 2
+
+[node name="ScoreValue" type="Label" parent="." unique_id=1040819461]
+offset_left = 1607.0
+offset_top = 165.0
+offset_right = 1672.0
+offset_bottom = 188.0
+theme_override_fonts/font = ExtResource("5_36asn")
+theme_override_font_sizes/font_size = 32
+text = "0000000"

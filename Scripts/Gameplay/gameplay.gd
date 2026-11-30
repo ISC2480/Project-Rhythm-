@@ -9,11 +9,35 @@ extends Node3D
 @onready var judgement_system: JudgementSystem = $JudgementSystem
 @onready var hud = $HUD
 @onready var music_player: AudioStreamPlayer = $MusicPlayer
+@onready var countdown_label: Label = $HUD/CountdownLabel
+
+
+# =========================
+# GAMEPLAY VARIABLES
+# =========================
 
 var song_time: float = 0.0
 
 # Prevent gameplay from running until loading is complete.
 var song_loaded: bool = false
+
+# Countdown configuration.
+const COUNTDOWN_DURATION: float = 3.0
+
+var countdown_remaining: float = COUNTDOWN_DURATION
+var countdown_active: bool = false
+
+# Duration of the GO! message.
+var go_display_remaining: float = 0.0
+
+# Track the total number of notes in the selected chart.
+var total_chart_notes: int = 0
+
+# Track whether the music has finished playing.
+var music_finished: bool = false
+
+# Prevent duplicate Results Screen transitions.
+var song_completed: bool = false
 
 
 # =========================
@@ -27,6 +51,11 @@ func _ready() -> void:
 	input_handler.bar_pressed.connect(_on_bar_pressed)
 	note_manager.note_missed.connect(_on_note_missed)
 
+	# Detect when the selected music finishes.
+	music_player.finished.connect(_on_music_finished)
+
+	countdown_label.hide()
+
 	# Load the selected song and difficulty.
 	load_selected_song()
 
@@ -38,6 +67,10 @@ func _ready() -> void:
 func load_selected_song() -> void:
 
 	song_loaded = false
+	countdown_active = false
+	music_finished = false
+	song_completed = false
+	total_chart_notes = 0
 
 	# Stop any previously assigned music.
 	music_player.stop()
@@ -54,7 +87,7 @@ func load_selected_song() -> void:
 		return
 
 	# Load the selected audio file.
-	# Supports both MP3 and OGG audio.
+	# Supports both MP3 and OGG audio resources.
 	var audio_stream: AudioStream = load(audio_path) as AudioStream
 
 	if audio_stream == null:
@@ -72,20 +105,19 @@ func load_selected_song() -> void:
 	imported_chart.chart_name = SongDatabase.get_song_title()
 	imported_chart.difficulty = SongDatabase.selected_difficulty
 
+	# Store the number of notes for final accuracy calculations.
+	total_chart_notes = imported_chart.notes.size()
+
 	# Load the selected chart into NoteManager.
 	note_manager.load_chart(imported_chart)
 
 	# Assign the selected audio to MusicPlayer.
 	music_player.stream = audio_stream
 
-	# Reset gameplay timing.
-	song_time = 0.0
-
-	# Allow gameplay to begin.
 	song_loaded = true
 
-	# Start music after everything has loaded.
-	music_player.play()
+	# Start the countdown instead of immediately playing music.
+	start_countdown()
 
 
 	# =========================
@@ -101,21 +133,102 @@ func load_selected_song() -> void:
 	print("BPM: ", imported_chart.bpm)
 	print("Audio: ", audio_path)
 	print("Chart: ", chart_path)
-	print("Total Notes: ", imported_chart.notes.size())
+	print("Total Notes: ", total_chart_notes)
 	print("================================")
 
 	# DEBUG END
 
 
 # =========================
+# COUNTDOWN INITIALIZATION
+# =========================
+
+func start_countdown() -> void:
+
+	countdown_remaining = COUNTDOWN_DURATION
+
+	countdown_active = true
+
+	go_display_remaining = 0.0
+
+	# Begin three seconds before the actual song.
+	song_time = -COUNTDOWN_DURATION
+
+	countdown_label.text = str(ceili(countdown_remaining))
+
+	countdown_label.show()
+
+	# Spawn notes that are already due at countdown start.
+	note_manager.update_notes(song_time)
+
+
+# =========================
+# COUNTDOWN PROCESSING
+# =========================
+
+func update_countdown(delta: float) -> void:
+
+	# Reduce the remaining countdown time.
+	countdown_remaining = maxf(
+		countdown_remaining - delta,
+		0.0
+	)
+
+	# Move song time toward zero.
+	song_time = -countdown_remaining
+
+	# Allow upcoming notes to spawn and move.
+	note_manager.update_notes(song_time)
+
+	# Display 3, 2, and 1.
+	if countdown_remaining > 0.0:
+
+		countdown_label.text = str(
+			ceili(countdown_remaining)
+		)
+
+		return
+
+	# Countdown has finished.
+	countdown_active = false
+
+	song_time = 0.0
+
+	# Briefly display GO!
+	countdown_label.text = "GO!"
+
+	go_display_remaining = 0.5
+
+	# Start the music.
+	music_player.play()
+
+
+# =========================
 # GAMEPLAY TIMING
 # =========================
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 
-	# Do not run gameplay if loading failed.
-	if not song_loaded:
+	# Do not run gameplay if loading failed
+	# or the results transition has started.
+	if not song_loaded or song_completed:
 		return
+
+	# Process the countdown before normal gameplay.
+	if countdown_active:
+
+		update_countdown(delta)
+
+		return
+
+	# Hide the GO! message after its display duration.
+	if go_display_remaining > 0.0:
+
+		go_display_remaining -= delta
+
+		if go_display_remaining <= 0.0:
+
+			countdown_label.hide()
 
 	# Synchronize gameplay with music and compensate
 	# for audio latency.
@@ -128,12 +241,23 @@ func _process(_delta: float) -> void:
 			- AudioServer.get_output_latency()
 		)
 
+	# Continue advancing time after the music ends.
+	# This allows any remaining notes to finish.
+	elif music_finished:
+
+		song_time += delta
+
 	# TEMPORARY DEBUG FUNCTION:
 	# Disabled for manually charted songs.
 	# note_manager.generate_endless_test_notes(song_time)
 
 	# Spawn, move, and judge notes normally.
 	note_manager.update_notes(song_time)
+
+	# Check whether the song is completely finished.
+	if music_finished:
+
+		check_song_completion()
 
 
 # =========================
@@ -142,7 +266,9 @@ func _process(_delta: float) -> void:
 
 func _on_lane_pressed(lane: int) -> void:
 
-	if not song_loaded:
+	# Disable judgments during loading, countdown,
+	# or after the song has completed.
+	if not song_loaded or countdown_active or song_completed:
 		return
 
 	# Find the closest available note in the pressed lane.
@@ -166,7 +292,6 @@ func _on_lane_pressed(lane: int) -> void:
 	# COLOR-SHIFT VALIDATION
 	# =========================
 
-	# Get the player's currently selected color.
 	var active_color: int = input_handler.get_selected_color()
 
 	# Neutral notes require no color shift.
@@ -183,10 +308,10 @@ func _on_lane_pressed(lane: int) -> void:
 			Settings.NoteColor.keys()[active_color]
 		)
 
-		# Register a MISS using the existing miss system.
+		# Register a MISS.
 		_on_note_missed(note)
 
-		# Remove the note to prevent duplicate MISS penalties.
+		# Prevent duplicate MISS penalties.
 		note_manager.remove_note(note)
 
 		return
@@ -196,13 +321,10 @@ func _on_lane_pressed(lane: int) -> void:
 	# SUCCESSFUL JUDGMENT
 	# =========================
 
-	# The player has matched both timing and color.
 	var label: String = JudgementSystem.Judgement.keys()[result]
 
-	# Display the judgment on our HUD.
 	hud.show_judgment(label)
 
-	# Update health based on the judgment.
 	hud.apply_judgment_health(label)
 
 	# Print judgment information for debugging.
@@ -223,8 +345,7 @@ func _on_lane_pressed(lane: int) -> void:
 		" | User Hit Time: ", snappedf(song_time, 0.001)
 	)
 
-	# Hold notes stay alive after their initial
-	# successful press.
+	# Hold notes remain active after their initial press.
 	if note is HoldNote:
 
 		note_manager.start_hold(note as HoldNote)
@@ -240,7 +361,7 @@ func _on_lane_pressed(lane: int) -> void:
 
 func _on_lane_released(lane: int) -> void:
 
-	if not song_loaded:
+	if not song_loaded or countdown_active or song_completed:
 		return
 
 	note_manager.release_hold(lane, song_time)
@@ -255,7 +376,7 @@ func _on_lane_released(lane: int) -> void:
 
 func _on_bar_pressed() -> void:
 
-	if not song_loaded:
+	if not song_loaded or countdown_active or song_completed:
 		return
 
 	var note: Note = note_manager.find_closest_bar_note(song_time)
@@ -273,6 +394,7 @@ func _on_bar_pressed() -> void:
 	var label: String = JudgementSystem.Judgement.keys()[result]
 
 	hud.show_judgment(label)
+
 	hud.apply_judgment_health(label)
 
 	note_manager.remove_note(note)
@@ -284,15 +406,146 @@ func _on_bar_pressed() -> void:
 
 func _on_note_missed(note: Note) -> void:
 
-	# Print the missed note for debugging.
+	# Prevent health penalties during the countdown
+	# or after the song has completed.
+	if countdown_active or song_completed:
+		return
+
 	print(
 		"MISS | Lane: ", note.lane,
 		" | Color: ",
 		Settings.NoteColor.keys()[note.note_color]
 	)
 
-	# Display MISS on the HUD.
 	hud.show_judgment("MISS")
 
-	# Deduct health when a note is missed.
 	hud.apply_judgment_health("MISS")
+
+
+# ==================================================
+# MUSIC COMPLETION
+# ==================================================
+
+func _on_music_finished() -> void:
+
+	music_finished = true
+
+	print("Music playback finished.")
+
+	# Ensure timing reaches the end of the audio.
+	song_time = maxf(
+		song_time,
+		music_player.stream.get_length()
+	)
+
+
+# ==================================================
+# CHECK SONG COMPLETION
+# ==================================================
+
+func check_song_completion() -> void:
+
+	# Prevent duplicate results transitions.
+	if song_completed:
+		return
+
+	# Game Over takes priority over the Results Screen.
+	if hud.current_health <= 0.0:
+		return
+
+	# Wait until every chart note has been spawned.
+	if note_manager.next_note_index < total_chart_notes:
+		return
+
+	# Wait until all remaining notes have been judged.
+	if not note_manager.active_notes.is_empty():
+		return
+
+	# Wait until all active holds have finished.
+	if not note_manager.active_holds.is_empty():
+		return
+
+	# The song and chart are now completely finished.
+	complete_song()
+
+
+# ==================================================
+# FINAL RESULTS
+# ==================================================
+
+func complete_song() -> void:
+
+	if song_completed:
+		return
+
+	song_completed = true
+
+	# Calculate the maximum possible score for this chart.
+	var maximum_score: int = total_chart_notes * hud.PERFECT_POINTS
+
+	var final_accuracy: float = 0.0
+
+	# Calculate accuracy using the entire chart,
+	# rather than only the notes successfully judged.
+	if maximum_score > 0:
+
+		final_accuracy = clampf(
+			float(hud.current_score)
+			/ float(maximum_score) * 100.0,
+			0.0,
+			100.0
+		)
+
+	# Store results before the gameplay scene is removed.
+	get_tree().set_meta(
+		"final_score", hud.current_score
+	)
+
+	get_tree().set_meta(
+		"final_accuracy", final_accuracy
+	)
+
+	# Store additional statistics for future results features.
+	get_tree().set_meta(
+		"highest_combo", hud.highest_combo
+	)
+
+	get_tree().set_meta(
+		"perfect_count", hud.perfect_count
+	)
+
+	get_tree().set_meta(
+		"great_count", hud.great_count
+	)
+
+	get_tree().set_meta(
+		"good_count", hud.good_count
+	)
+
+	get_tree().set_meta(
+		"miss_count", hud.miss_count
+	)
+
+	# DEBUG START
+	print("================================")
+	print("SONG COMPLETE")
+	print("Final Score: ", hud.current_score)
+	print("Maximum Score: ", maximum_score)
+	print("Accuracy: ", final_accuracy, "%")
+	print("Highest Combo: ", hud.highest_combo)
+	print("Perfect: ", hud.perfect_count)
+	print("Great: ", hud.great_count)
+	print("Good: ", hud.good_count)
+	print("Miss: ", hud.miss_count)
+	print("================================")
+	# DEBUG END
+
+	# Restore mouse interaction for the Results Screen.
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	get_tree().paused = false
+
+	# Open the Results Screen.
+	get_tree().change_scene_to_file(
+		"res://Scenes/results.tscn"
+	)

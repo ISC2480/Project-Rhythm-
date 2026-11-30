@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dcxc0l2nrroq8"]
 
-[ext_resource type="Script" uid="uid://cqj4h82i4hlp3" path="res://Scenes/difficulty_selection.gd" id="1_4s13j"]
+[ext_resource type="Script" uid="uid://cqj4h82i4hlp3" path="res://Scripts/Gameplay/difficulty_selection.gd" id="1_4s13j"]
 [ext_resource type="Texture2D" uid="uid://cwtqy76ead6xa" path="res://UI/Song_select_box.png" id="2_v1aw8"]
 [ext_resource type="FontFile" uid="uid://dnx8vokiafew1" path="res://Fonts/Orbitron-VariableFont_wght.ttf" id="3_4fm3b"]
 
