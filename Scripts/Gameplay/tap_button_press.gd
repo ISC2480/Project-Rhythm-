@@ -6,6 +6,9 @@ extends Node3D
 @onready var button3_anim: AnimationPlayer = $Button3PressAnim
 @onready var button4_anim: AnimationPlayer = $Button4PressAnim
 
+# Reference to our shared input handler.
+@onready var input_handler: InputHandler = get_node_or_null("../../../InputHandler") as InputHandler
+
 # References to each button's visible face.
 @onready var button_faces: Array[MeshInstance3D] = [
 	$"Project_Rhythm_Button1/world/03_Button_Face",
@@ -14,27 +17,29 @@ extends Node3D
 	$"Project_Rhythm_Button4/world/03_Button_Face"
 ]
 
-# Stores the original material for each of the four TapButtons
-# use this to restore their original colors when the player releases color switch key
+# Stores the original material for each of the four TapButtons.
+# Used to restore their original colors after color shifting.
 var original_materials: Array[Material] = []
 
-# No color has been selected yet
+# No visual color has been selected yet.
 var selected_color: int = -1
 
-# Runs once when the game starts
+
+# Runs once when the game starts.
 func _ready() -> void:
 
-	# Save the original material of each TapButton
+	# Save the original material of each TapButton.
 	for face in button_faces:
-
-		# Save the current material override
 		original_materials.append(face.material_override)
 
 
-# Runs every frame
+# Runs every frame.
 func _process(_delta: float) -> void:
 
-	
+	# =========================
+	# BUTTON PRESS ANIMATIONS
+	# =========================
+
 	if Input.is_action_just_pressed("lane1"):
 		button1_anim.play("Button1Press")
 
@@ -48,68 +53,76 @@ func _process(_delta: float) -> void:
 		button4_anim.play("Button4Press")
 
 
-	# Check whether the pink key is currently held
-	var pink_held: bool = Input.is_key_pressed(
-		Settings.color_key_bindings[Settings.NoteColor.COLOR_1]
-	)
+	# =========================
+	# SHARED COLOR SELECTION
+	# =========================
 
-	# Check whether the cyan key is currently held
-	var cyan_held: bool = Input.is_key_pressed(
-		Settings.color_key_bindings[Settings.NoteColor.COLOR_2]
-	)
+	# Find the gameplay input handler if not already assigned.
+	if input_handler == null:
+		var current_scene = get_tree().current_scene
 
+		if current_scene != null:
+			input_handler = current_scene.get_node_or_null(
+				"InputHandler"
+			) as InputHandler
 
-	# Holding S changes all TapButtons to pink
-	if pink_held and not cyan_held:
-		switch_color(Settings.NoteColor.COLOR_1)
+		if input_handler == null:
+			return
 
-	# Holding L changes all TapButtons to cyan
-	elif cyan_held and not pink_held:
-		switch_color(Settings.NoteColor.COLOR_2)
+	# Get the active color from our shared input handler.
+	var active_color: int = input_handler.get_selected_color()
 
-	# When neither key is held, restore neutral colors
-	elif not pink_held and not cyan_held:
+	# Restore original button colors when neutral.
+	if active_color == Settings.NoteColor.COLOR_3:
 		reset_button_colors()
 
-	# If both are held, retain the current color
+	# Apply red or blue when a color shift is active.
+	else:
+		switch_color(active_color)
 
 
-# Changes all TapButtons to the selected color
+# =========================
+# CHANGE BUTTON COLORS
+# =========================
+
 func switch_color(new_color: int) -> void:
 
-	# Avoid applying the same color every frame
+	# Avoid applying the same color every frame.
 	if selected_color == new_color:
 		return
 
-	# Store the currently selected color
+	# Store the currently selected visual color.
 	selected_color = new_color
 
-	# Get the selected pink or cyan color from settings
+	# Get the selected color from settings.
 	var color_value: Color = Settings.noteColors[new_color]
 
-	# Go through all four TapButton faces
+	# Go through all four TapButton faces.
 	for face in button_faces:
 
-		# Create a new material for the selected color
+		# Create a new material for the selected color.
 		var material := StandardMaterial3D.new()
 
-		# Change the material's color
+		# Change the material's color.
 		material.albedo_color = color_value
 
-		# Apply the material to the button face
+		# Apply the material to the button face.
 		face.material_override = material
 
 
-# Restores all four TapButtons to their original colors
+# =========================
+# RESTORE BUTTON COLORS
+# =========================
+
 func reset_button_colors() -> void:
 
-	# Don't reset repeatedly when already neutral
+	# Don't reset repeatedly when already neutral.
 	if selected_color == -1:
 		return
 
-	# Set the current color back to neutral
+	# Set the current visual color back to neutral.
 	selected_color = -1
 
-	# Restore each button's original material
+	# Restore each button's original material.
 	for i in range(button_faces.size()):
 		button_faces[i].material_override = original_materials[i]
