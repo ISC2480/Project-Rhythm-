@@ -3,6 +3,7 @@ extends Node
 
 @export var current_chart: SongChart
 @onready var note_spawner: NoteSpawner = $"../NoteSpawner"
+@onready var input_handler: InputHandler = $"../InputHandler"
 
 signal note_missed(note: Note)
 
@@ -313,41 +314,44 @@ func release_hold(lane: int, song_time: float) -> void:
 
 func update_holds(song_time: float) -> void:
 	for hold in active_holds.duplicate():
-		
+
 		if not is_instance_valid(hold):
 			active_holds.erase(hold)
 			continue
-			
-		# Get the key assigned to the hold note's lane.
-		var key: Key = Settings.lane_key_bindings[hold.lane]
 
-		# Check if the player is still holding the key.
-		var key_held: bool = Input.is_key_pressed(key)
+		# Support both keyboard and controller holds.
+		var key_held: bool = input_handler.is_lane_held(
+			hold.lane
+		)
 
 		# Calculate how much of the hold has been completed.
 		var progress: float = clampf(
 			(song_time - hold.hit_time) / maxf(hold.hold_duration, 0.001),
 			0.0,
-			1.0)
+			1.0
+		)
 
-		# Shrink the hold note while the correct key is pressed.
+		# Shrink the hold note while the lane is held.
 		if key_held:
 			hold.update_hold_visual(progress)
 
-		# Detect if the player releases the key early.
+		# Detect premature releases.
 		if not key_held and song_time < hold.hit_time + hold.hold_duration:
 			hold.hold_failed = true
 			note_missed.emit(hold)
 			remove_note(hold)
 			continue
+
+		# Check whether the hold has been completed.
 		if song_time >= hold.hit_time + hold.hold_duration:
-			if Input.is_key_pressed(key):
+
+			if key_held:
 				complete_hold(hold)
+
 			else:
 				hold.hold_failed = true
 				note_missed.emit(hold)
 				remove_note(hold)
-				
 
 func complete_hold(hold: HoldNote) -> void:
 	hold.hold_finished = true

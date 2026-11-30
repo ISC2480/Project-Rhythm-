@@ -145,34 +145,40 @@ func _on_option_clicked(
 
 
 # ==================================================
-# KEYBOARD INPUT
+# KEYBOARD AND CONTROLLER INPUT
 # ==================================================
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 
-	if not event is InputEventKey:
+	# Ignore repeated keyboard inputs.
+	if event.is_echo():
 		return
 
-	if not event.pressed or event.echo:
-		return
-
-	# Move down to the next available option.
-	if event.keycode == KEY_DOWN:
+	# Move down using keyboard, D-pad or analog stick.
+	if event.is_action_pressed("ui_down"):
 
 		move_selection(1)
 
-	# Move up to the previous available option.
-	elif event.keycode == KEY_UP:
+		get_viewport().set_input_as_handled()
+
+	# Move up using keyboard, D-pad or analog stick.
+	elif event.is_action_pressed("ui_up"):
 
 		move_selection(-1)
 
-	# Confirm the selected option.
-	elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+		get_viewport().set_input_as_handled()
+
+	# Confirm using Enter or controller Cross.
+	elif event.is_action_pressed("ui_accept"):
+
+		get_viewport().set_input_as_handled()
 
 		confirm_selection()
 
-	# Escape returns to song selection.
-	elif event.keycode == KEY_ESCAPE:
+	# Return using Escape or controller Circle.
+	elif event.is_action_pressed("ui_cancel"):
+
+		get_viewport().set_input_as_handled()
 
 		go_back()
 

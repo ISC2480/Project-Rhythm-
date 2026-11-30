@@ -88,19 +88,17 @@ func _on_song_clicked(event: InputEvent, song_index: int) -> void:
 
 
 # =========================
-# KEYBOARD INPUT
+# KEYBOARD AND CONTROLLER INPUT
 # =========================
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 
-	if not event is InputEventKey:
+	# Ignore repeated keyboard inputs.
+	if event.is_echo():
 		return
 
-	if not event.pressed or event.echo:
-		return
-
-	# Move down.
-	if event.keycode == KEY_DOWN:
+	# Move down using keyboard, D-pad or analog stick.
+	if event.is_action_pressed("ui_down"):
 
 		selected_song = (
 			selected_song + 1
@@ -108,8 +106,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 		update_selection()
 
-	# Move up.
-	elif event.keycode == KEY_UP:
+		get_viewport().set_input_as_handled()
+
+	# Move up using keyboard, D-pad or analog stick.
+	elif event.is_action_pressed("ui_up"):
 
 		selected_song = (
 			selected_song - 1 + song_boxes.size()
@@ -117,13 +117,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 		update_selection()
 
-	# Confirm selection.
-	elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+		get_viewport().set_input_as_handled()
+
+	# Confirm using Enter or controller Cross.
+	elif event.is_action_pressed("ui_accept"):
+
+		get_viewport().set_input_as_handled()
 
 		confirm_selection()
 
-	# Escape returns to the main menu.
-	elif event.keycode == KEY_ESCAPE:
+	# Return using Escape or controller Circle.
+	elif event.is_action_pressed("ui_cancel"):
+
+		get_viewport().set_input_as_handled()
 
 		go_back()
 
@@ -180,7 +186,4 @@ func go_back() -> void:
 		"res://Scenes/main_menu.tscn"
 	)
 
-	print("Returning to Main Menu - Pending Integration")
-
-	# Uncomment and update this path when the main menu is ready.
-	# get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	print("Returning to Main Menu")
