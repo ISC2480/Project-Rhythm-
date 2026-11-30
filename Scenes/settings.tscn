@@ -2,18 +2,19 @@
 
 [sub_resource type="GDScript" id="GDScript_eyi13"]
 script/source = "extends Control
-
+var previous_menu: Control = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	show()
 
 
 func _on_return_pressed() -> void:
-	var pause := get_tree().get_first_node_in_group(\"pause\") as Control
+	if is_instance_valid(previous_menu):
+		previous_menu.show()
 
 
-	hide()
-	pause.show()
+	queue_free()
 "
 
 [sub_resource type="LabelSettings" id="LabelSettings_rwkh1"]
