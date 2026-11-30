@@ -11,20 +11,38 @@
 [ext_resource type="Script" uid="uid://c8b26j22x7gva" path="res://Scripts/Gameplay/note_manager.gd" id="5_r8bcl"]
 [ext_resource type="Resource" uid="uid://bmcjle2y8lm0r" path="res://Resources/test_chart.tres" id="6_rlidi"]
 [ext_resource type="Script" uid="uid://yfakqijuca3h" path="res://Scripts/Gameplay/input_handler.gd" id="9_puebw"]
+[ext_resource type="AudioStream" uid="uid://2m8o4t5ktoa5" path="res://Songs/mp3 files/say_good_night.mp3" id="12_rg35f"]
 
 [sub_resource type="Environment" id="Environment_x5sen"]
 background_mode = 1
-background_color = Color(0.4215024, 0.60438484, 1, 1)
+background_color = Color(0.07058824, 0.043137256, 0.14117648, 1)
 background_energy_multiplier = 0.93
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 reflected_light_source = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 1.1
+glow_bloom = 0.05
+glow_hdr_threshold = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_rg35f"]
+size = Vector3(0.03, 0.001, 15.883041)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jb71e"]
+albedo_color = Color(1, 0.23529412, 0.6745098, 1)
+emission_enabled = true
+emission = Color(1, 0.23529412, 0.6745098, 1)
+emission_energy_multiplier = 9.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_yxi61"]
 size = Vector3(0.03, 0.001, 15.883041)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lemc"]
-albedo_color = Color(0, 0.039215688, 1, 1)
+albedo_color = Color(1.8289685e-06, 0.54106146, 0.7441395, 1)
+emission_enabled = true
+emission = Color(0.13333334, 0.827451, 0.93333334, 1)
+emission_energy_multiplier = 2.0
 
 [sub_resource type="GDScript" id="GDScript_hpwev"]
 script/source = "extends Label
@@ -119,6 +137,16 @@ transform = Transform3D(0.55, 0, 0, 0, 1, 0, 0, 0, 1, -0.186, 0.075, -0.5)
 [node name="LaneLines" type="Node3D" parent="Visuals" unique_id=460057833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 
+[node name="LeftBorder" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1156454466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.033, -7.939)
+mesh = SubResource("BoxMesh_rg35f")
+surface_material_override/0 = SubResource("StandardMaterial3D_jb71e")
+
+[node name="RightBorder" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1624990730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.033, -7.939)
+mesh = SubResource("BoxMesh_rg35f")
+surface_material_override/0 = SubResource("StandardMaterial3D_jb71e")
+
 [node name="Divider1" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1663006466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.033, -7.939)
 mesh = SubResource("BoxMesh_yxi61")
@@ -150,5 +178,7 @@ scale = Vector2(3, 3)
 script = SubResource("GDScript_hpwev")
 
 [node name="debugMusicPlayer" type="AudioStreamPlayer" parent="." unique_id=888502434]
+stream = ExtResource("12_rg35f")
+autoplay = true
 
 [connection signal="timeout" from="Timer" to="NoteSpawner" method="_on_spawn_timer_timeout"]

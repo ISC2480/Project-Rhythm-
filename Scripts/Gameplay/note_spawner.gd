@@ -1,10 +1,10 @@
-
 class_name NoteSpawner
 extends Node3D
 
 const TAP_NOTE_SCENE = preload("res://Scenes/tap_note.tscn")
 const HOLD_NOTE_SCENE = preload("res://Scenes/hold_note.tscn")
-# Wide four lane bar note
+
+# Wide four lane bar note.
 const BAR_NOTE_SCENE = preload("res://Scenes/bar_note.tscn")
 
 
@@ -19,6 +19,7 @@ const BAR_NOTE_SCENE = preload("res://Scenes/bar_note.tscn")
 
 
 func spawn_note(note_data: NoteData) -> Note:
+
 	var marker: Marker3D = spawn_markers.get(note_data.lane)
 
 	# Both bar types use the four-lane center.
@@ -53,12 +54,12 @@ func spawn_note(note_data: NoteData) -> Note:
 	note.note_color = note_data.note_color
 	note.note_type = note_data.note_type
 
-	
+
 	if note is HoldNote:
 		var hold: HoldNote = note as HoldNote
 		hold.hold_duration = maxf(note_data.hold_duration, 0.01)
 		hold.note_speed = get_node(
-            "../NoteManager"
+			"../NoteManager"
 		).calculate_note_speed()
 
 	notes_container.add_child(note)
@@ -66,7 +67,27 @@ func spawn_note(note_data: NoteData) -> Note:
 	note.global_position = marker.global_position
 	note.spawn_position = marker.global_position
 
-	# Center either bar type across all four lanes.
+
+	# ==================================================
+	# COLOR-SHIFTED NOTE VISUALS
+	# ==================================================
+	# Apply colors only to colored tap notes.
+	# Neutral, hold, and bar notes keep their materials.
+
+	if note_data.note_type == NoteData.NoteType.TAP:
+
+		match note_data.note_color:
+
+			# Red note: requires holding S.
+			Settings.NoteColor.COLOR_1:
+				apply_note_color(note, Color(0.9, 0.3, 0.5))
+
+			# Blue note: requires holding L.
+			Settings.NoteColor.COLOR_2:
+				apply_note_color(note, Color(0.2, 0.65, 0.75))
+
+
+	# Center the bar across all four lanes.
 	if note_data.note_type in [
 		NoteData.NoteType.BAR,
 	]:
@@ -88,3 +109,29 @@ func spawn_note(note_data: NoteData) -> Note:
 
 
 	return note
+
+
+# ==================================================
+# NOTE COLOR HELPER FUNCTION
+# ==================================================
+# Recursively searches through the spawned note's
+# children to find its visible meshes.
+#
+# Each colored note receives its own material so
+# changing one note does not affect other notes.
+
+func apply_note_color(node: Node, color: Color) -> void:
+
+	if node is MeshInstance3D:
+
+		var mesh_instance: MeshInstance3D = node as MeshInstance3D
+
+		var material = StandardMaterial3D.new()
+
+		material.albedo_color = color
+
+		mesh_instance.material_override = material
+
+	# Search through nested model nodes.
+	for child in node.get_children():
+		apply_note_color(child, color)
