@@ -26,11 +26,20 @@ glow_strength = 1.1
 glow_bloom = 0.05
 glow_hdr_threshold = 0.8
 
+[sub_resource type="BoxMesh" id="BoxMesh_rg35f"]
+size = Vector3(0.03, 0.001, 15.883041)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jb71e"]
+albedo_color = Color(1, 0.23529412, 0.6745098, 1)
+emission_enabled = true
+emission = Color(1, 0.23529412, 0.6745098, 1)
+emission_energy_multiplier = 9.5
+
 [sub_resource type="BoxMesh" id="BoxMesh_yxi61"]
 size = Vector3(0.03, 0.001, 15.883041)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lemc"]
-albedo_color = Color(0.13333334, 0.827451, 0.93333334, 1)
+albedo_color = Color(1.8289685e-06, 0.54106146, 0.7441395, 1)
 emission_enabled = true
 emission = Color(0.13333334, 0.827451, 0.93333334, 1)
 emission_energy_multiplier = 2.0
@@ -127,6 +136,16 @@ transform = Transform3D(0.55, 0, 0, 0, 1, 0, 0, 0, 1, -0.186, 0.075, -0.5)
 
 [node name="LaneLines" type="Node3D" parent="Visuals" unique_id=460057833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+
+[node name="LeftBorder" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1156454466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.033, -7.939)
+mesh = SubResource("BoxMesh_rg35f")
+surface_material_override/0 = SubResource("StandardMaterial3D_jb71e")
+
+[node name="RightBorder" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1624990730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.033, -7.939)
+mesh = SubResource("BoxMesh_rg35f")
+surface_material_override/0 = SubResource("StandardMaterial3D_jb71e")
 
 [node name="Divider1" type="MeshInstance3D" parent="Visuals/LaneLines" unique_id=1663006466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.033, -7.939)

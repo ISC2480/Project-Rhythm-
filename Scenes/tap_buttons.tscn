@@ -3,29 +3,41 @@
 [ext_resource type="Script" uid="uid://cfohqqenwnwnr" path="res://Scripts/Gameplay/tap_button_press.gd" id="1_4nlvb"]
 [ext_resource type="PackedScene" uid="uid://do4myttmc2jyr" path="res://Models/Project_Rhythm_Button.glb" id="1_puhug"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rg35f"]
+albedo_color = Color(0.39307013, 0.27926856, 0.48499656, 1)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u5dfx"]
 albedo_color = Color(0, 1, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e4lji"]
-albedo_color = Color(1, 0.14117648, 0, 1)
+albedo_color = Color(0.14509805, 0.1764706, 0.2509804, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5i20n"]
+albedo_color = Color(0.39215687, 0.2784314, 0.4862745, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plxqo"]
 albedo_color = Color(0, 1, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xgxar"]
-albedo_color = Color(0, 0, 0, 1)
+albedo_color = Color(0.12941177, 0.41960785, 0.3137255, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jb71e"]
+albedo_color = Color(0.39215687, 0.2784314, 0.4862745, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84iix"]
 albedo_color = Color(0, 1, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oniry"]
-albedo_color = Color(0.078431375, 0.1882353, 0.90588236, 1)
+albedo_color = Color(0.47666007, 0.12140825, 0.4311679, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ra47u"]
+albedo_color = Color(0.39215687, 0.2784314, 0.4862745, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70rqm"]
 albedo_color = Color(0, 1, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7nmha"]
-albedo_color = Color(1, 1, 0, 1)
+albedo_color = Color(0.6392157, 0.41568628, 0.14117648, 1)
 
 [sub_resource type="Animation" id="Animation_puhug"]
 resource_name = "Button1Press"
@@ -181,6 +193,9 @@ script = ExtResource("1_4nlvb")
 [node name="Project_Rhythm_Button1" parent="." unique_id=2092954963 instance=ExtResource("1_puhug")]
 transform = Transform3D(-3.059797e-08, -1, -4.371139e-08, 0, -4.371139e-08, 1, -0.7, 4.371139e-08, 1.9106855e-15, -2.4, 0, 0)
 
+[node name="01_Base_Housing" parent="Project_Rhythm_Button1/world" parent_id_path=PackedInt32Array(2092954963, 277347) index="0" unique_id=1055356377]
+surface_material_override/0 = SubResource("StandardMaterial3D_rg35f")
+
 [node name="02_Raised_Bezel" parent="Project_Rhythm_Button1/world" parent_id_path=PackedInt32Array(2092954963, 277347) index="1" unique_id=1628883609]
 surface_material_override/0 = SubResource("StandardMaterial3D_u5dfx")
 
@@ -189,6 +204,10 @@ surface_material_override/0 = SubResource("StandardMaterial3D_e4lji")
 
 [node name="Project_Rhythm_Button3" parent="." unique_id=1783362466 instance=ExtResource("1_puhug")]
 transform = Transform3D(-3.059797e-08, -1, -4.371139e-08, 0, -4.371139e-08, 1, -0.7, 4.371139e-08, 1.9106855e-15, 1.2, 0, 0)
+
+[node name="01_Base_Housing" parent="Project_Rhythm_Button3/world" parent_id_path=PackedInt32Array(1783362466, 277347) index="0" unique_id=1055356377]
+transform = Transform3D(1, 0, 0, 0, 1, 8.351872e-23, -1.0587912e-22, 8.351872e-23, 1, -0.009799344, -1.7642975e-05, -0.00731802)
+surface_material_override/0 = SubResource("StandardMaterial3D_5i20n")
 
 [node name="02_Raised_Bezel" parent="Project_Rhythm_Button3/world" parent_id_path=PackedInt32Array(1783362466, 277347) index="1" unique_id=1628883609]
 surface_material_override/0 = SubResource("StandardMaterial3D_plxqo")
@@ -199,6 +218,9 @@ surface_material_override/0 = SubResource("StandardMaterial3D_xgxar")
 [node name="Project_Rhythm_Button2" parent="." unique_id=1099369085 instance=ExtResource("1_puhug")]
 transform = Transform3D(-3.059797e-08, -1, -4.371139e-08, 0, -4.371139e-08, 1, -0.7, 4.371139e-08, 1.9106855e-15, -0.6, 0, 0)
 
+[node name="01_Base_Housing" parent="Project_Rhythm_Button2/world" parent_id_path=PackedInt32Array(1099369085, 277347) index="0" unique_id=1055356377]
+surface_material_override/0 = SubResource("StandardMaterial3D_jb71e")
+
 [node name="02_Raised_Bezel" parent="Project_Rhythm_Button2/world" parent_id_path=PackedInt32Array(1099369085, 277347) index="1" unique_id=1628883609]
 surface_material_override/0 = SubResource("StandardMaterial3D_84iix")
 
@@ -207,6 +229,9 @@ surface_material_override/0 = SubResource("StandardMaterial3D_oniry")
 
 [node name="Project_Rhythm_Button4" parent="." unique_id=1259860180 instance=ExtResource("1_puhug")]
 transform = Transform3D(-3.059797e-08, -1, -4.371139e-08, 0, -4.371139e-08, 1, -0.7, 4.371139e-08, 1.9106855e-15, 3, 0, 0)
+
+[node name="01_Base_Housing" parent="Project_Rhythm_Button4/world" parent_id_path=PackedInt32Array(1259860180, 277347) index="0" unique_id=1055356377]
+surface_material_override/0 = SubResource("StandardMaterial3D_ra47u")
 
 [node name="02_Raised_Bezel" parent="Project_Rhythm_Button4/world" parent_id_path=PackedInt32Array(1259860180, 277347) index="1" unique_id=1628883609]
 surface_material_override/0 = SubResource("StandardMaterial3D_70rqm")
